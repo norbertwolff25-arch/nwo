@@ -32,6 +32,14 @@ swift build
 
 ## Erster Lauf
 
+Auf dem Mac geht alles in einem Zug. Das Skript holt die Dateien per rclone, testet den Kern, liest den Startbestand ein, prüft und richtet den Browserzugang ein. Es liest nur und schreibt nichts in Concur.
+
+```sh
+werkzeuge/erster_lauf.sh "gdrive:Pfad/zum/Belegordner" "gdrive:Pfad/zur/Zahlungsdatenbank"
+```
+
+Die einzelnen Schritte von Hand:
+
 ```sh
 # Startbestand aus der Arbeitsmappe erzeugen (braucht Python mit openpyxl)
 python3 werkzeuge/mappe_zu_startbestand.py Reisen_2026.xlsx lokal/startbestand.json
