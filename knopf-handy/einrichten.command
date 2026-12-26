@@ -10,6 +10,7 @@ if [[ $1 == --entfernen ]]; then
   rm -f $PLIST; print "Abgeschaltet. Vom Handy startet nichts mehr."; exit 0
 fi
 chmod 755 handy.py osa-handy lauf.command
+xattr -d com.apple.quarantine handy.py osa-handy lauf.command 2>/dev/null
 mkdir -p ${PLIST:h} ${LOG:h}; : > $LOG
 cat > $PLIST <<P
 <?xml version="1.0" encoding="UTF-8"?>
