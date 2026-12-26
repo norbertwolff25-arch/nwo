@@ -1,0 +1,53 @@
+#!/usr/bin/python3
+"""Tritt für die Kalender-Skripte an die Stelle von osascript (Variable OSA in melden.zsh).
+
+Mitteilungen entfallen. Fragen gehen über den Ordner HANDY_LAUF ans Handy, die Antwort kommt auf die Standardausgabe.
+Ohne Antwort gilt nach einer Viertelstunde der erste Knopf, das ist in allen Fragen „Abbrechen“.
+"""
+import json
+import os
+import pathlib
+import sys
+import time
+
+ordner = pathlib.Path(os.environ["HANDY_LAUF"])
+skript, werte, rest = [], [], sys.argv[1:]
+while rest:
+    if rest[0] == "-e":
+        skript.append(rest[1])
+        rest = rest[2:]
+    else:
+        werte, rest = rest, []
+skript = "\n".join(skript)
+
+
+def lege(art, wert):
+    nr = 1 + max((int(p.stem.split("-")[1]) for p in ordner.glob(art + "-*.json")), default=0)
+    neu = ordner / f".{art}-{nr}"
+    neu.write_text(json.dumps(wert(nr) if callable(wert) else wert, ensure_ascii=False), encoding="utf-8")
+    neu.replace(ordner / f"{art}-{nr:03d}.json" if art == "meldung" else ordner / f"{art}-{nr}.json")
+    return nr
+
+
+if "display notification" in skript or not werte:
+    sys.exit(0)
+if "button returned" not in skript:
+    lege("meldung", werte[0])
+    sys.exit(0)
+text, knoepfe = werte[0], werte[1:]
+if "Vertrauen" in knoepfe:
+    # Ob wirklich das eigene Gerät am Kabel hängt, lässt sich nur vor Ort sehen.
+    lege("meldung", "Der reMarkable hat einen neuen Geräteschlüssel. Das bestätigst du bitte einmal direkt am Mac.")
+    print(knoepfe[0])
+    sys.exit(0)
+nr = lege("frage", lambda n: {"nr": n, "text": text, "knoepfe": knoepfe})
+ende = time.time() + float(os.environ.get("HANDY_WARTEN", 900))
+antwort = ordner / f"antwort-{nr}.json"
+while time.time() < ende:
+    if antwort.exists():
+        a = json.loads(antwort.read_text(encoding="utf-8"))
+        print(a if a in knoepfe else knoepfe[0])
+        sys.exit(0)
+    time.sleep(0.5)
+antwort.write_text(json.dumps(knoepfe[0], ensure_ascii=False), encoding="utf-8")
+print(knoepfe[0])
