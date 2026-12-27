@@ -6,6 +6,7 @@ im Terminal und reicht Schritte, Rückfragen und Ergebnis über denselben Ordner
 Es gibt keinen offenen Zugang zum Mac und keine freien Befehle: Ausgeführt wird nur, was in AUFTRAEGE steht.
 Dateien im Ordner werden nie überschrieben, sondern nummeriert (Aufbau: README.md).
 """
+import html.parser
 import json
 import os
 import pathlib
@@ -29,6 +30,7 @@ STARTFRIST = 60
 AUFHEBEN = 900       # so lange bleiben die Dateien nach dem Ende für das Handy liegen
 TEIL = 500_000       # Zeichen je Datei, damit das Handy große Rückfragen in Stücken lädt
 TAKT = float(os.environ.get("HANDY_TAKT", 3))
+ABGLEICH = float(os.environ.get("HANDY_ABGLEICH", 60))        # Sekunden, dann zieht das Handy Änderungen am Dashboard des Macs nach
 LAUF = r"[a-z0-9]{16,40}"
 NAME = re.compile(rf"(auftrag|stand|fragen|antwort)-({LAUF})(?:-[0-9-]+)?\.json")
 
@@ -243,19 +245,78 @@ def aufraeumen(drive, ausser=()):
             shutil.rmtree(d, ignore_errors=True)
 
 
+class Oberflaeche(html.parser.HTMLParser):
+    """Liest aus der Seite des Dashboards am Mac, was dort fest steht: Shortcut-Tabelle und Namen der Werkzeuge."""
+
+    def __init__(self):
+        super().__init__()
+        self.bereich, self.tief, self.art, self.text = "", 0, None, ""
+        self.shortcuts, self.werkzeuge, self.zellen = [], [], []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "section":
+            self.bereich = a.get("id") or ""
+        if self.bereich != "t-werkzeuge":
+            return
+        if tag == "tr":
+            self.zellen = []
+        if tag in ("th", "td"):
+            self.art, self.text = tag, ""
+        elif tag == "option" or (tag == "button" and ("data-wz" in a or "data-mda" in a or "data-md" in a or "id" in a)):
+            self.art, self.text = tag, a.get("title") or ""
+
+    def handle_data(self, text):
+        if self.art:
+            self.text += text if self.art in ("th", "td") or not self.text else ""
+
+    def handle_endtag(self, tag):
+        if tag == "section":
+            self.bereich = ""
+        elif self.art and tag == self.art:
+            text = " ".join(self.text.split())
+            if tag == "th":
+                self.shortcuts.append([text, []])
+            elif tag == "td":
+                self.zellen.append(text)
+            else:
+                self.werkzeuge.append(text)
+            self.art = None
+        elif tag == "tr" and len(self.zellen) == 2 and self.shortcuts:
+            self.shortcuts[-1][1].append(self.zellen)
+
+
+def oberflaeche():
+    """Adresse des Online-Boards, Shortcuts und Werkzeugnamen. Fehlt etwas, bleibt das Feld leer."""
+    try:
+        seite = (DASH / "oberflaeche.html").read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return {"board": "", "shortcuts": [], "werkzeuge": []}
+    m = re.search(r"""\.webauf['"]\).{0,120}?url:\s*['"](https://claude\.ai/[^'"]+)""", seite)
+    o = Oberflaeche()
+    o.feed(seite)
+    return {"board": m[1] if m else "", "shortcuts": o.shortcuts, "werkzeuge": o.werkzeuge}
+
+
 def knopfliste(drive):
-    """Weblinks fürs Handy. Beschreibungen bleiben auf dem Mac, Knöpfe zum AA-Mandat (prioc) auch."""
-    knoepfe = []
+    """Inhalt des Dashboards fürs Handy. Beschreibungen, Befehle und Pfade bleiben auf dem Mac, Knöpfe zum
+    AA-Mandat (prioc) auch. Knöpfe ohne „url“ zeigt das Handy nur an, starten kann es sie nicht."""
+    geraet, knoepfe = (lies(DASH / "geraet.json") or {}).get("geraet"), []
     for f in ("knoepfe.json", "knoepfe-lokal.json"):
         inhalt = lies(DASH / f)
         if inhalt is None:
             return
         for b in inhalt.get("knoepfe", []):
-            if b.get("aktion") == "url" and str(b.get("ziel", "")).startswith("https://") and b.get("kennzeichen") != "prioc":
-                knoepfe.append({"label": b.get("label") or b.get("id"), "gruppe": b.get("gruppe") or "Sonstiges", "url": b["ziel"]})
+            if b.get("kennzeichen") == "prioc" or (b.get("geraete") and geraet not in b["geraete"]):
+                continue
+            k = {"id": b.get("id") or "", "label": b.get("label") or b.get("id"), "symbol": b.get("symbol") or "•", "gruppe": b.get("gruppe") or "Sonstiges"}
+            if b.get("aktion") == "url" and str(b.get("ziel", "")).startswith("https://"):
+                k["url"] = b["ziel"]
+            knoepfe.append(k)
+    neu = {"knoepfe": knoepfe, **oberflaeche()}
     ziel = drive / "knoepfe-handy.json"
-    if lies(ziel) != {"knoepfe": knoepfe}:
-        ziel.write_text(json.dumps({"knoepfe": knoepfe}, ensure_ascii=False), encoding="utf-8")
+    if lies(ziel) != neu:
+        ziel.write_text(json.dumps(neu, ensure_ascii=False), encoding="utf-8")
 
 
 def neuer_auftrag(drive):
@@ -287,7 +348,7 @@ def haupt():
             if fehler or not zuletzt:
                 melde("bereit")
                 fehler = ""
-            if time.time() - zuletzt > 60:
+            if time.time() - zuletzt > ABGLEICH:
                 zuletzt = time.time()
                 knopfliste(drive)
                 aufraeumen(drive, {lauf.id} if lauf else ())

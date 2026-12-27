@@ -30,8 +30,18 @@ for p in (PLANER / "lesen").glob("*.*"):
 (DASH / "planer/kennwort.sh").chmod(0o755)
 (DASH / "knoepfe.json").write_text(json.dumps({"knoepfe": [
     {"id": "a", "label": "Nachrichten", "gruppe": "Lesen", "aktion": "url", "ziel": "https://example.org/", "beschreibung": "GEHEIM"},
-    {"id": "b", "label": "Programm", "aktion": "app", "ziel": "/x"},
+    {"id": "b", "label": "Programm", "symbol": "🧪", "aktion": "app", "ziel": "/PFAD"},
+    {"id": "f", "label": "Anderer Mac", "aktion": "url", "ziel": "https://example.org/b", "geraete": ["mac-b"]},
+    {"id": "k", "label": "Kalender abgleichen", "gruppe": "Kalender 2027", "aktion": "shell", "ziel": "BEFEHL", "geraete": ["mac-a"]},
+    {"id": "l", "label": "Kalender ansehen", "gruppe": "Kalender 2027", "aktion": "shell", "ziel": "BEFEHL"},
     {"id": "c", "label": "Mandat", "aktion": "url", "ziel": "https://example.org/m", "kennzeichen": "prioc"}]}))
+(DASH / "geraet.json").write_text('{"geraet": "mac-a"}')
+OBERFLAECHE = """<section id="t-werkzeuge"><button data-wz="md">Markdown-Editor</button>
+<select><option value="wlan">WLAN</option></select><button data-md="b" title="Fett ⌘B"><b>F</b></button>
+<table><tr><th colspan="2">Drucken</th></tr><tr><td>Als „PDF“ &amp; mehr</td><td>⌘P</td></tr></table></section>
+<section id="t-sonst"><button id="x">Nicht dabei</button></section>
+<script>document.querySelectorAll('.webauf').forEach(b=>b.onclick=()=>senden({op:'link',url:'https://claude.ai/artifact/TEST'}));</script>"""
+(DASH / "oberflaeche.html").write_text(OBERFLAECHE, encoding="utf-8")
 (DASH / "knoepfe-lokal.json").write_text('{"knoepfe": []}')
 (DASH / "planer/lesen/kalender-abgleichen.command").write_text(r'''#!/bin/zsh
 cd "$(dirname "$0")/.."; source ./melden.zsh
@@ -62,7 +72,7 @@ schritt "3 von 3" "Kalender bauen"
 ergebnis ok "Der Kalender auf dem reMarkable ist aktualisiert." "Alles da."
 ''')
 (DASH / "planer/lesen/kalender-abgleichen.command").chmod(0o755)
-env = {**os.environ, "HANDY_DRIVE": str(DRIVE), "HANDY_DASH": str(DASH), "HANDY_SPOOL": str(SPOOL), "HANDY_TAKT": "0.3", "HANDY_STARTER": "/bin/zsh"}
+env = {**os.environ, "HANDY_DRIVE": str(DRIVE), "HANDY_DASH": str(DASH), "HANDY_SPOOL": str(SPOOL), "HANDY_TAKT": "0.3", "HANDY_ABGLEICH": "1", "HANDY_STARTER": "/bin/zsh"}
 helfer = subprocess.Popen([sys.executable, str(HIER.parent / "handy.py")], env=env)
 
 
@@ -107,7 +117,11 @@ try:
     warte(lambda: not list(DRIVE.glob("auftrag-*")))
     assert not list(SPOOL.iterdir()) and not list(DRIVE.glob("stand-*"))
     liste = (DRIVE / "knoepfe-handy.json").read_text()
-    assert "Nachrichten" in liste and "GEHEIM" not in liste and "Mandat" not in liste and "Programm" not in liste
+    assert "Nachrichten" in liste and "GEHEIM" not in liste and "Mandat" not in liste and "Programm" in liste
+    assert not any(x in liste for x in ("PFAD", "BEFEHL", "Anderer Mac", "Nicht dabei"))
+    j = json.loads(liste)
+    assert j["board"].endswith("/TEST") and j["shortcuts"] == [["Drucken", [["Als „PDF“ & mehr", "⌘P"]]]]
+    assert j["werkzeuge"] == ["Markdown-Editor", "WLAN", "Fett ⌘B"]
     # Ohne gespeichertes Kennwort wird nicht am Handy danach gefragt.
     (DASH / "planer/ohne").touch()
     auftrag("e" * 20)
@@ -119,7 +133,9 @@ try:
         b = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM"))
         k = b.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         k.expose_function("_drive", drive)
-        k.add_init_script("if(window===top)window.claude={use:async()=>({callTool:(s,t,x)=>_drive(t,x)})}")
+        k.add_init_script("if(window===top)window.claude={use:async()=>({callTool:(s,t,x)=>_drive(t,x),save:async()=>{}})}")
+        qrjs = os.environ.get("QRJS")  # qrcode-generator 2.0.4, dist/qrcode.js; ohne die Datei wird der QR-Teil übersprungen
+        k.route("https://cdn.jsdelivr.net/**", lambda r: r.fulfill(path=qrjs, content_type="text/javascript", headers={"Access-Control-Allow-Origin": "*"}) if qrjs else r.abort())
         pg = k.new_page()
         fehler = []
         pg.on("pageerror", lambda e: fehler.append(str(e)))
@@ -130,7 +146,7 @@ try:
                 pg.screenshot(path=f"{sys.argv[2]}/{n}.png")
 
         pg.goto(url)
-        pg.wait_for_selector("nav a")
+        pg.wait_for_selector("#links a")
         bild(1)
         # Abbrechen in der ersten Frage
         pg.click("#los")
@@ -159,6 +175,53 @@ try:
         assert not fehler, fehler
         pg.click("#zu")
         assert pg.locator("#los").is_enabled()
+        # Dieselben Reiter wie am Mac. Knöpfe für Programme werden gezeigt, sind aber nicht antippbar.
+        assert pg.inner_text("#links div >> nth=0").endswith("Programm") and pg.locator("#links a").count() == 3
+        assert pg.locator("#links a", has_text="Kalender ansehen").get_attribute("href").startswith("https://drive.google.com/")
+        for t in ("projekte", "zettel"):
+            pg.click(f"#tab-{t}")
+            assert pg.locator(f"#t-{t} a").get_attribute("href") == "https://claude.ai/artifact/TEST"
+        pg.click("#tab-werkzeuge")
+        if qrjs:
+            pg.fill("#qtext", "https://example.org/ä")
+            pg.wait_for_selector("#qbild:not([hidden])")
+            bild(5)
+            pg.screenshot(path=str(W / "x.png"))
+            for art, felder in {"text": {}, "wlan": {"wssid": "Test;Netz", "wpw": "a:b"}}.items():
+                pg.select_option("#qart", art)
+                for f, w in felder.items():
+                    pg.fill("#" + f, w)
+                if art == "wlan":
+                    pg.set_input_files("#qlogo", str(W / "x.png"))
+                    pg.wait_for_selector("#qweg:not([hidden])")
+                pg.wait_for_timeout(400)
+                import cv2
+                import numpy
+                roh = base64.b64decode(pg.get_attribute("#qbild", "src").split(",")[1])
+                text = cv2.QRCodeDetector().detectAndDecode(cv2.imdecode(numpy.frombuffer(roh, numpy.uint8), 1))[0]
+                assert text == ("https://example.org/ä" if art == "text" else r"WIFI:T:WPA;S:Test\;Netz;P:a\:b;;"), text
+        pg.click("#w-sc")
+        assert "⌘P" in pg.inner_text("#sc")
+        pg.click("#w-md")
+        pg.fill("#mdt", "Hallo <img src=x onerror=alert(1)>\n\n- eins")
+        pg.click("[aria-label='Überschrift 1']")
+        assert pg.locator("#mdvor img").count() == 0 and pg.inner_text("#mdvor h1") == "eins"
+        bild(6)
+        # Änderung am Mac: Das Handy zieht ohne Neuladen nach und meldet unbekannte Werkzeuge.
+        pg.clock.install()
+        pg.reload()
+        assert "eins" in pg.input_value("#mdt")
+        pg.click("#tab-knoepfe")
+        pg.wait_for_selector("text=Nachrichten")
+        bild(7)
+        (DASH / "knoepfe-lokal.json").write_text('{"knoepfe": [{"id": "n", "label": "Ganz neu", "aktion": "url", "ziel": "https://example.org/n"}]}')
+        (DASH / "oberflaeche.html").write_text(OBERFLAECHE.replace("WLAN", "Rechner"), encoding="utf-8")
+        warte(lambda: "Ganz neu" in (DRIVE / "knoepfe-handy.json").read_text() and "Rechner" in (DRIVE / "knoepfe-handy.json").read_text())
+        pg.clock.run_for(61000)
+        pg.wait_for_selector("text=Ganz neu")
+        pg.click("#tab-werkzeuge")
+        assert "Rechner" in pg.inner_text("#wneu")
+        assert not fehler, fehler
         b.close()
     print("ALLES GUT")
 finally:
