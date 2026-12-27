@@ -298,6 +298,14 @@ def oberflaeche():
     return {"board": m[1] if m else "", "shortcuts": o.shortcuts, "werkzeuge": o.werkzeuge}
 
 
+def secondbrain():
+    """Weblinks zum Vault aus secondbrain.json. Lokale Pfade bleiben auf dem Mac. Der oberste Vault-Ordner („drive“)
+    fehlt am Handy, weil darin auch der Ordner zum AA-Mandat liegt."""
+    eintraege = (lies(DASH / "secondbrain.json") or {}).get("eintraege") or []
+    return [{f: str(e.get(f) or "") for f in ("gruppe", "label", "symbol", "url")}
+            for e in eintraege if e.get("id") != "drive" and str(e.get("url", "")).startswith("https://")]
+
+
 def knopfliste(drive):
     """Inhalt des Dashboards fürs Handy. Beschreibungen, Befehle und Pfade bleiben auf dem Mac, Knöpfe zum
     AA-Mandat (prioc) auch. Knöpfe ohne „url“ zeigt das Handy nur an, starten kann es sie nicht."""
@@ -313,7 +321,7 @@ def knopfliste(drive):
             if b.get("aktion") == "url" and str(b.get("ziel", "")).startswith("https://"):
                 k["url"] = b["ziel"]
             knoepfe.append(k)
-    neu = {"knoepfe": knoepfe, **oberflaeche()}
+    neu = {"knoepfe": knoepfe, **oberflaeche(), "secondbrain": secondbrain()}
     ziel = drive / "knoepfe-handy.json"
     if lies(ziel) != neu:
         ziel.write_text(json.dumps(neu, ensure_ascii=False), encoding="utf-8")

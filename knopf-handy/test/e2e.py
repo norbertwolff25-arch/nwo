@@ -42,6 +42,10 @@ OBERFLAECHE = """<section id="t-werkzeuge"><button data-wz="md">Markdown-Editor<
 <section id="t-sonst"><button id="x">Nicht dabei</button></section>
 <script>document.querySelectorAll('.webauf').forEach(b=>b.onclick=()=>senden({op:'link',url:'https://claude.ai/artifact/TEST'}));</script>"""
 (DASH / "oberflaeche.html").write_text(OBERFLAECHE, encoding="utf-8")
+(DASH / "secondbrain.json").write_text(json.dumps({"eintraege": [
+    {"id": "index", "gruppe": "Startnotizen", "label": "Index", "url": "https://drive.google.com/i", "pfad": "obsidian://PFAD"},
+    {"id": "drive", "gruppe": "Vault", "label": "Oberster Ordner", "url": "https://drive.google.com/oben"},
+    {"id": "finder", "gruppe": "Vault", "label": "Finder", "pfad": "/PFAD"}]}))
 (DASH / "knoepfe-lokal.json").write_text('{"knoepfe": []}')
 (DASH / "planer/lesen/kalender-abgleichen.command").write_text(r'''#!/bin/zsh
 cd "$(dirname "$0")/.."; source ./melden.zsh
@@ -121,6 +125,7 @@ try:
     assert not any(x in liste for x in ("PFAD", "BEFEHL", "Anderer Mac", "Nicht dabei"))
     j = json.loads(liste)
     assert j["board"].endswith("/TEST") and j["shortcuts"] == [["Drucken", [["Als „PDF“ & mehr", "⌘P"]]]]
+    assert "drive.google.com/oben" not in liste and [e["label"] for e in j["secondbrain"]] == ["Index"]
     assert j["werkzeuge"] == ["Markdown-Editor", "WLAN", "Fett ⌘B"]
     # Ohne gespeichertes Kennwort wird nicht am Handy danach gefragt.
     (DASH / "planer/ohne").touch()
@@ -181,6 +186,9 @@ try:
         for t in ("projekte", "zettel"):
             pg.click(f"#tab-{t}")
             assert pg.locator(f"#t-{t} a").get_attribute("href") == "https://claude.ai/artifact/TEST"
+        pg.click("#tab-secondbrain")
+        assert pg.locator("#sb a").count() == 1 and "Startnotizen" in pg.inner_text("#sb")
+        bild(8)
         pg.click("#tab-werkzeuge")
         if qrjs:
             pg.fill("#qtext", "https://example.org/ä")

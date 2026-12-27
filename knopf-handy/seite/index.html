@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><title>Knopf-Dashboard Handy</title>
-<meta name="claude:search" content="Fernbedienung fürs Handy zu einem Knopf-Dashboard auf dem Mac. Startet den Kalenderabgleich, zeigt die Schritte, stellt Rückfragen und zeigt das Ergebnis. Darunter dieselben Reiter wie am Mac: Projekte, Zettel, Knöpfe und Werkzeuge mit QR-Code-Erzeuger, Shortcut-Übersicht und Markdown-Editor. Großer gelbgrüner Startknopf, schlichte Listen.">
+<meta name="claude:search" content="Fernbedienung fürs Handy zu einem Knopf-Dashboard auf dem Mac. Startet den Kalenderabgleich, zeigt die Schritte, stellt Rückfragen und zeigt das Ergebnis. Darunter dieselben Reiter wie am Mac: Projekte, Zettel, Knöpfe, Second Brain und Werkzeuge mit QR-Code-Erzeuger, Shortcut-Übersicht und Markdown-Editor. Großer gelbgrüner Startknopf, schlichte Listen.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#161712);--ink:light-dark(#1b1d14,#f3f5ea);--mut:light-dark(#5a5e4c,#b0b59d);--lin:light-dark(#d9dccb,#3a3d2f);--feld:light-dark(#c9e265,#33400a);--fink:light-dark(#1b1d14,#eef7c8);--k:light-dark(#1b1d14,#c9e265);--kt:light-dark(#fff,#1b1d14);--err:light-dark(#a3201a,#ff9c92)}
@@ -23,9 +23,10 @@ li.jetzt{font-weight:700}li.jetzt::before{background:none;border:3px solid curre
 @media(prefers-reduced-motion:no-preference){li.jetzt::before{border-right-color:transparent;animation:d 1s linear infinite}@keyframes d{to{transform:rotate(1turn)}}}
 #erg p{white-space:pre-line}#hin{font-size:15px}
 details{font-size:14px;margin:12px 0}summary{min-height:32px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0}
-#links a,#links div{display:flex;gap:12px;align-items:center;min-height:50px;border-bottom:1px solid var(--lin);color:inherit;text-decoration:none}
-#links span{flex:none;width:28px;text-align:center}#links b{flex:1;font-weight:inherit}
-#links a::after{content:"›";color:var(--mut);font-size:22px}#links div{color:var(--mut)}#links div::after{content:"nur am Mac";font-size:14px}
+#links a,#links div,#sb a{display:flex;gap:12px;align-items:center;min-height:50px;border-bottom:1px solid var(--lin);color:inherit;text-decoration:none}
+#links span,#sb span{flex:none;width:28px;text-align:center}#links b,#sb b{flex:1;font-weight:inherit}
+#sb a{min-height:50px;align-items:center;border-bottom:1px solid var(--lin);color:inherit;text-decoration:none}
+#links a::after,#sb a::after{content:"›";color:var(--mut);font-size:22px}#links div{color:var(--mut)}#links div::after{content:"nur am Mac";font-size:14px}
 #tabs,#wzn{display:flex;gap:6px;overflow-x:auto}#tabs{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--lin);padding:0 max(14px,calc(50vw - 346px))}
 #tabs button{flex:1 0 auto;border:0;border-bottom:4px solid transparent;border-radius:0;padding:10px 8px;font-size:16px}#tabs [aria-selected=true]{border-color:var(--k)}
 #wzn{margin-bottom:20px}#wzn button{flex:1 0 auto;white-space:nowrap;padding:10px 12px}[aria-pressed=true]{background:var(--k);color:var(--kt);border-color:var(--k)}
@@ -56,11 +57,12 @@ table{border-collapse:collapse;width:100%}th{text-align:left;padding:20px 0 4px}
   <button id="zu" hidden>Schließen</button></div>
  <p id="feh" role="alert" hidden></p>
 </section>
-<nav id="tabs" role="tablist" aria-label="Bereiche"><button role="tab" id="tab-projekte">Projekte</button><button role="tab" id="tab-zettel">Zettel</button><button role="tab" id="tab-knoepfe">Knöpfe</button><button role="tab" id="tab-werkzeuge">Werkzeuge</button></nav>
+<nav id="tabs" role="tablist" aria-label="Bereiche"><button role="tab" id="tab-projekte">Projekte</button><button role="tab" id="tab-zettel">Zettel</button><button role="tab" id="tab-knoepfe">Knöpfe</button><button role="tab" id="tab-secondbrain">Second Brain</button><button role="tab" id="tab-werkzeuge">Werkzeuge</button></nav>
 <main class="b">
 <section id="t-projekte" hidden><p>Das Board liegt online, mit demselben Stand auf Mac und iPhone.</p><p class="kn"><a class="board" target="_blank" rel="noopener" hidden>Projekte öffnen</a></p></section>
 <section id="t-zettel" hidden><p>Die Zettelwand liegt auf derselben Seite wie das Board.</p><p class="kn"><a class="board" target="_blank" rel="noopener" hidden>Zettel öffnen</a></p></section>
 <section id="t-knoepfe" hidden><input id="q" type="search" aria-label="Knopf suchen" placeholder="Knopf suchen" autocomplete="off"><div id="links"></div></section>
+<section id="t-secondbrain" hidden><p class="m">Dein Vault in Google Drive. In Obsidian öffnen und suchen geht nur am Mac.</p><div id="sb"></div></section>
 <section id="t-werkzeuge" hidden>
  <p id="wneu" role="status" hidden></p>
  <div id="wzn"><button id="w-qr">QR-Code</button><button id="w-sc">Shortcuts</button><button id="w-md">Markdown</button></div>
@@ -194,6 +196,9 @@ function zeichne(){
     const e=neu(abgleich||HTTPS.test(url)?"a":"div");e.append(neu("span",b.symbol||"•"),neu("b",b.label));
     if(abgleich)e.href="#auf";else if(e.tagName==="A"){e.href=url;e.target="_blank";e.rel="noopener"}return e};
   $("links").replaceChildren(...[...gr.keys()].sort((a,b)=>a.localeCompare(b,"de")).flatMap(n=>[neu("h2",n),...gr.get(n).map(zeile)]));
+  const sb=new Map();for(const e of dash.secondbrain||[])if(HTTPS.test(e.url))(sb.get(e.gruppe)||sb.set(e.gruppe,[]).get(e.gruppe)).push(e);
+  $("sb").replaceChildren(...[...sb].flatMap(([n,l])=>[neu("h2",n),...l.map(b=>{const a=neu("a");a.href=b.url;a.target="_blank";a.rel="noopener";a.append(neu("span",b.symbol||"•"),neu("b",b.label));return a})]));
+  if(!sb.size)$("sb").append(neu("p","Noch keine Einträge vom Mac.","m"));
   if(!gr.size&&q)$("links").append(neu("p","Kein Knopf passt dazu.","m"));
   document.querySelectorAll(".board").forEach(a=>{a.hidden=!HTTPS.test(dash.board);if(!a.hidden)a.href=dash.board});
   $("sc").replaceChildren(...(dash.shortcuts||[]).flatMap(([t,z])=>{const h=neu("th",t);h.colSpan=2;const k=neu("tr");k.append(h);
@@ -206,7 +211,7 @@ async function frisch(){if(!ordner||document.hidden||lauf||Date.now()-geladen<55
 setInterval(frisch,60e3);document.addEventListener("visibilitychange",frisch);
 
 const merke=(k,w)=>{try{if(w===undefined)return localStorage.getItem("kd-"+k);localStorage.setItem("kd-"+k,w)}catch(e){return null}};
-const TABS=["projekte","zettel","knoepfe","werkzeuge"],WZ=["qr","sc","md"];
+const TABS=["projekte","zettel","knoepfe","secondbrain","werkzeuge"],WZ=["qr","sc","md"];
 function tab(n){for(const t of TABS){$("t-"+t).hidden=t!==n;$("tab-"+t).setAttribute("aria-selected",t===n)}merke("tab",n)}
 function wz(n){for(const t of WZ){$("wz-"+t).hidden=t!==n;$("w-"+t).setAttribute("aria-pressed",t===n)}merke("wz",n)}
 TABS.forEach(t=>$("tab-"+t).onclick=()=>tab(t));WZ.forEach(t=>$("w-"+t).onclick=()=>wz(t));
