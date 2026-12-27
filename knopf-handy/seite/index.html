@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Knopf-Dashboard Handy</title>
+<meta name="claude:search" content="Fernbedienung fürs Handy zu einem Knopf-Dashboard auf dem Mac. Startet den Kalenderabgleich, zeigt die Schritte, stellt Rückfragen und zeigt das Ergebnis. Darunter dieselben Reiter wie am Mac: Projekte, Zettel, Knöpfe, Second Brain und Werkzeuge mit QR-Code-Erzeuger, Shortcut-Übersicht und Markdown-Editor. Großer gelbgrüner Startknopf, schlichte Listen.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161712);--ink:light-dark(#1b1d14,#f3f5ea);--mut:light-dark(#5a5e4c,#b0b59d);--lin:light-dark(#d9dccb,#3a3d2f);--feld:light-dark(#c9e265,#33400a);--fink:light-dark(#1b1d14,#eef7c8);--k:light-dark(#1b1d14,#c9e265);--kt:light-dark(#fff,#1b1d14);--err:light-dark(#a3201a,#ff9c92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,"Segoe UI",Roboto,Helvetica,sans-serif;overflow-x:clip}
+.b{padding:24px max(20px,calc(50vw - 340px))}
+#auf{background:var(--feld);color:var(--fink)}
+h1{font-size:34px;line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:17px;margin:26px 0 4px}p{margin:0 0 14px}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;touch-action:manipulation}
+button.p{background:var(--k);color:var(--kt);border-color:var(--k)}#los{width:100%;min-height:60px;font-size:19px}
+button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:10px}
+.r button{flex:1 1 130px}
+#fr{white-space:pre-line}#fr:first-line{font-weight:700}
+ol{list-style:none;margin:14px 0 12px;padding:0}li{padding:7px 0 7px 26px;position:relative}
+li::before{content:"";position:absolute;left:3px;top:15px;width:10px;height:10px;border-radius:50%;background:currentColor}
+li.jetzt{font-weight:700}li.jetzt::before{background:none;border:3px solid currentColor;left:0;top:12px;width:16px;height:16px}
+@media(prefers-reduced-motion:no-preference){li.jetzt::before{border-right-color:transparent;animation:d 1s linear infinite}@keyframes d{to{transform:rotate(1turn)}}}
+#erg p{white-space:pre-line}#hin{font-size:15px}
+details{font-size:14px;margin:12px 0}summary{min-height:32px;cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,Menlo,monospace;margin:0}
+#links a,#links div,#sb a{display:flex;gap:12px;align-items:center;min-height:50px;border-bottom:1px solid var(--lin);color:inherit;text-decoration:none}
+#links span,#sb span{flex:none;width:28px;text-align:center}#links b,#sb b{flex:1;font-weight:inherit}
+#sb a{min-height:50px;align-items:center;border-bottom:1px solid var(--lin);color:inherit;text-decoration:none}
+#links a::after,#sb a::after{content:"›";color:var(--mut);font-size:22px}#links div{color:var(--mut)}#links div::after{content:"nur am Mac";font-size:14px}
+#tabs,#wzn{display:flex;gap:6px;overflow-x:auto}#tabs{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--lin);padding:0 max(6px,calc(50vw - 346px))}
+#tabs button{flex:1 0 auto;border:0;border-bottom:4px solid transparent;border-radius:0;padding:10px 3px;font-size:14px}#tabs [aria-selected=true]{border-color:var(--k)}
+#wzn{margin-bottom:20px}#wzn button{flex:1 0 auto;white-space:nowrap;padding:10px 12px}[aria-pressed=true]{background:var(--k);color:var(--kt);border-color:var(--k)}
+input,select,textarea{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--mut);border-radius:10px;min-height:48px;padding:10px 12px;width:100%}
+label{display:block;font-size:15px;margin:0 0 12px}label>*{margin-top:4px}textarea{resize:vertical;min-height:110px}
+#qbild{display:block;width:min(100%,320px);margin:16px 0 6px;background:#fff}
+.zw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.kn a{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:10px;background:var(--k);color:var(--kt);font-weight:600;text-decoration:none}
+table{border-collapse:collapse;width:100%}th{text-align:left;padding:20px 0 4px}#sc td{border-bottom:1px solid var(--lin);padding:9px 0}#sc td+td{text-align:right;padding-left:14px;font-weight:600}
+.leiste{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:3px}.leiste button{flex:none;min-width:46px;min-height:46px;padding:6px 12px}
+#mdt{height:300px;font-family:ui-monospace,Menlo,monospace}#mdvor{overflow-wrap:anywhere;overflow-x:auto;border-top:1px solid var(--lin);margin-top:18px;padding-top:14px}
+#mdvor td,#mdvor th{border:1px solid var(--lin);padding:4px 8px}#mdvor a{color:inherit}#mdvor blockquote{margin:0 0 14px;padding:8px 14px;background:light-dark(#f1f3e6,#23251c)}
+#mdvor h1{font-size:28px}#mdvor h2{font-size:22px}#mdvor h3{font-size:18px}
+.f{color:var(--err)}.m{color:var(--mut);font-size:15px}
+#voll{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+#voll iframe{flex:1;width:100%;border:0;background:#f5f5f7}
+#voll div{background:var(--feld);color:var(--fink);padding:10px 16px;font-size:15px}
+</style></head><body>
+<section class="b" id="auf">
+ <div id="ruhe"><h1>Kalender abgleichen</h1>
+  <p>Der Mac muss wach und der reMarkable dort am Kabel angeschlossen sein. Blättere am Gerät vorher einmal um.</p>
+  <button class="p" id="los" disabled>Verbinde mit Google Drive</button></div>
+ <div id="lauf" hidden><h1 id="lt" aria-live="polite">Auftrag ist unterwegs</h1>
+  <div id="erg" hidden></div>
+  <div id="dia" hidden><p id="fr"></p><div class="r" id="ant"></div></div>
+  <button class="p" id="auf2" hidden>Rückfragen beantworten</button>
+  <ol id="sch"></ol><p id="hin" role="status"></p>
+  <details id="det" hidden><summary>Alle Meldungen vom Mac</summary><pre id="log"></pre></details>
+  <button id="zu" hidden>Schließen</button></div>
+ <p id="feh" role="alert" hidden></p>
+</section>
+<nav id="tabs" role="tablist" aria-label="Bereiche"><button role="tab" id="tab-projekte">Projekte</button><button role="tab" id="tab-zettel">Zettel</button><button role="tab" id="tab-knoepfe">Knöpfe</button><button role="tab" id="tab-secondbrain">Second Brain</button><button role="tab" id="tab-werkzeuge">Werkzeuge</button></nav>
+<main class="b">
+<section id="t-projekte" hidden><p>Das Board liegt online, mit demselben Stand auf Mac und iPhone.</p><p class="kn"><a class="board" target="_blank" rel="noopener" hidden>Projekte öffnen</a></p></section>
+<section id="t-zettel" hidden><p>Die Zettelwand liegt auf derselben Seite wie das Board.</p><p class="kn"><a class="board" target="_blank" rel="noopener" hidden>Zettel öffnen</a></p></section>
+<section id="t-knoepfe" hidden><input id="q" type="search" aria-label="Knopf suchen" placeholder="Knopf suchen" autocomplete="off"><div id="links"></div></section>
+<section id="t-secondbrain" hidden><p class="m">Dein Vault in Google Drive. In Obsidian öffnen und suchen geht nur am Mac.</p><div id="sb"></div></section>
+<section id="t-werkzeuge" hidden>
+ <p id="wneu" role="status" hidden></p>
+ <div id="wzn"><button id="w-qr">QR-Code</button><button id="w-sc">Shortcuts</button><button id="w-md">Markdown</button></div>
+ <div id="wz-qr">
+  <label>Art<select id="qart"><option value="text">Text oder Link</option><option value="wlan">WLAN</option><option value="kontakt">Kontakt</option><option value="mail">E-Mail</option><option value="tel">Telefon</option></select></label>
+  <div data-q="text"><label>Link oder Text<textarea id="qtext"></textarea></label></div>
+  <div data-q="wlan" hidden><label>Netzwerkname<input id="wssid" autocapitalize="off" autocomplete="off"></label><label>WLAN-Kennwort<input id="wpw" type="password" autocomplete="new-password"></label><label>Verschlüsselung<select id="wart"><option value="WPA">WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">ohne</option></select></label></div>
+  <div data-q="kontakt" class="zw" hidden><label>Vorname<input id="kv"></label><label>Nachname<input id="kn"></label><label>Telefon<input id="kt" type="tel"></label><label>E-Mail<input id="km" type="email"></label><label>Firma<input id="ko"></label><label>Webseite<input id="ku" type="url"></label></div>
+  <div data-q="mail" hidden><label>Empfänger<input id="ma" type="email"></label><label>Betreff<input id="mb"></label></div>
+  <div data-q="tel" hidden><label>Telefonnummer<input id="tn" type="tel" placeholder="+49 …"></label></div>
+  <div class="zw"><label>Fehlerkorrektur<select id="qecc"><option value="M">normal</option><option value="L">niedrig</option><option value="Q">hoch</option><option value="H">sehr hoch (Aufdruck)</option></select></label><label>Größe<select id="qgr"><option value="600">600 px</option><option value="1200">1200 px (Druck)</option><option value="300">300 px</option></select></label>
+  <label>Bild in der Mitte<input id="qlogo" type="file" accept="image/*"></label><label>Bildgröße<select id="qlg"><option value="0.15">klein</option><option value="0.18" selected>mittel</option><option value="0.21">groß</option></select></label></div>
+  <p class="m" id="qhin" role="status">Erst etwas eingeben.</p><img id="qbild" alt="QR-Code" hidden>
+  <div class="r"><button id="qsave" hidden>Bild sichern</button><button id="qweg" hidden>Bild in der Mitte entfernen</button><button id="qleer">Leeren</button></div>
+ </div>
+ <div id="wz-sc" hidden><p class="m">Diese Kürzel gelten am Mac und in Chrome.</p><table id="sc"></table></div>
+ <div id="wz-md" hidden>
+  <div class="leiste" id="mdf"></div><textarea id="mdt" aria-label="Markdown" placeholder="Markdown schreiben" autocapitalize="off"></textarea><p class="m" id="mdinfo"></p>
+  <div class="r"><button id="mkop">Markdown kopieren</button><button id="mfor">Formatiert kopieren</button><button id="mauf">Datei öffnen</button><button id="msav" hidden>Als Markdown sichern</button><button id="mhtm" hidden>Als HTML sichern</button><button id="mneu">Neu</button></div><input id="mdat" type="file" accept=".md,.markdown,.txt,text/*" aria-label="Markdown-Datei" hidden>
+  <p class="m" id="mhin" role="status"></p><div id="mdvor" aria-label="Vorschau"></div></div>
+</section>
+<p class="m" id="lh">Das Dashboard wird geladen.</p></main>
+<div id="voll" hidden role="dialog" aria-label="Rückfragen zum Abgleich"><div id="vh" role="status">Rückfragen werden geladen.</div></div>
+<script>{
+const G="Google Drive",$=i=>document.getElementById(i),neu=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const schlaf=ms=>new Promise(r=>setTimeout(r,ms)),zufall=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,"0")).join("");
+let mcp,ordner,lauf=null,start=0,stand=null,standNr=0,seiteNr=0,gesendet=null,rahmen=null,takt=0,neuSeit=0;
+const TEXTE={needs_reauth:"Google Drive ist abgemeldet. Bitte in den Claude-Einstellungen unter Konnektoren neu verbinden.",server_not_connected:"Google Drive ist in Claude nicht verbunden. Bitte in den Einstellungen unter Konnektoren hinzufügen.",
+ selection_required:"In Claude sind mehrere Google-Drive-Konten verbunden. Bitte das private auswählen und die Seite neu laden.",approval_required:"Diese Seite braucht deine Erlaubnis für Google Drive. Bitte noch einmal versuchen und zustimmen.",
+ not_in_manifest:"Google Drive ist für diese Seite nicht erlaubt. Bitte die Seite neu laden und zustimmen.",blocked_by_policy:"Google Drive steht dieser Seite nicht zur Verfügung.",rate_limited:"Zu viele Anfragen an Google Drive. Bitte kurz warten.",server_unavailable:"Google Drive antwortet gerade nicht."};
+const satz=e=>TEXTE[e&&e.code]||"Google Drive meldet einen Fehler: "+(e&&e.message||e);
+function fehler(t){$("feh").hidden=!t;$("feh").textContent=t||""}
+const ruf=async(w,x)=>{const r=await mcp.callTool(G,w,x);return r};
+const nutz=r=>{if(r.payload&&typeof r.payload==="object")return r.payload;for(const c of r.content||[])if(c.type==="text")try{return JSON.parse(c.text)}catch(e){}return {}};
+const suche=async(q,n=100)=>nutz(await ruf("search_files",{query:q,pageSize:n,excludeContentSnippets:true,orderBy:"modifiedTime desc"})).files||[];
+const liste=()=>suche(`parentId = '${ordner}'`);
+async function hol(f){
+  const r=await ruf("download_file_content",{fileId:f.id}),p=nutz(r);let b=null;
+  for(const c of r.content||[])if(c.resource&&c.resource.blob)b=c.resource.blob;
+  if(!b&&typeof p.content==="string")b=p.content;
+  if(!b)throw{message:"Datei kam leer an"};
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))))}
+const lege=(name,wert)=>ruf("create_file",{title:name,contentMimeType:"application/json",disableConversionToGoogleType:true,parentId:ordner,textContent:JSON.stringify(wert)});
+const nummer=f=>+f.title.match(/-(\d+)\.json$/)[1];
+
+function zeig(){
+  $("ruhe").hidden=!!lauf;$("lauf").hidden=!lauf;if(!lauf)return;
+  const s=stand||{zeilen:[],zustand:"wartet"},ende=s.zustand==="fertig",frage=s.zustand==="frage"&&s.frage,seite=!ende&&s.seite&&s.seite.offen;
+  const alt=Math.round((Date.now()-(neuSeit||start))/1000);
+  $("lt").textContent=ende?(s.ok?"Kalender ist aktualisiert":"Nicht fertig geworden"):frage||seite?"Der Mac fragt nach":s.zustand==="wartet"?"Auftrag ist unterwegs":"Der Mac arbeitet";
+  $("erg").hidden=!ende;$("erg").replaceChildren(...(ende?s.ergebnis:[]).map(t=>neu("p",t.replace(/^(✅|❌|⚠️)\s*/u,"").replace(/^(GEKLAPPT|NICHT GEKLAPPT|TEILWEISE)\s+/,""))));
+  $("dia").hidden=!frage;
+  if(frage&&$("dia").dataset.nr!==lauf+frage.nr){$("dia").dataset.nr=lauf+frage.nr;$("fr").textContent=frage.text;
+    $("ant").replaceChildren(...frage.knoepfe.map((k,i)=>{const b=neu("button",k,i===frage.knoepfe.length-1?"p":"");b.onclick=()=>antworte(frage,k);return b}))}
+  $("auf2").hidden=!seite;
+  const sch=s.zeilen.filter(z=>z.startsWith("▶")).map(z=>z.replace(/^▶ Schritt [^·]*· /,"").replace(/\s*\(\d\d:\d\d:\d\d\)$/,""));
+  $("sch").replaceChildren(...sch.map((t,i)=>neu("li",t,!ende&&i===sch.length-1?"jetzt":"")));
+  $("det").hidden=!s.zeilen.length;$("log").textContent=s.zeilen.join("\n");
+  $("hin").textContent=ende?"":s.zustand==="wartet"?(alt>300?"Der Mac hat sich nicht gemeldet. Der Auftrag ist verfallen und startet auch später nicht mehr.":alt>75?"Der Mac meldet sich noch nicht. Ist er wach und mit dem Internet verbunden? Nach fünf Minuten verfällt der Auftrag.":"Bis der Mac antwortet, dauert es meist unter einer Minute."):
+    alt>180&&!frage&&!seite?`Seit ${Math.round(alt/60)} Minuten nichts Neues vom Mac.`:"";
+  $("zu").hidden=!(ende||(alt>(s.zustand==="wartet"?300:180)&&!frage&&!seite));$("zu").textContent=ende?"Fertig":"Ansicht schließen";
+}
+async function antworte(f,k){
+  $("ant").querySelectorAll("button").forEach(b=>b.disabled=true);fehler("");
+  try{await lege(`antwort-${lauf}-${Date.now()}.json`,{zu:"f"+f.nr,wert:k});$("fr").textContent=`„${k}“ ist an den Mac geschickt.`}
+  catch(e){fehler(satz(e));$("ant").querySelectorAll("button").forEach(b=>b.disabled=false)}
+}
+// Die Rückfragen sind die Seite des Abgleichs selbst, abgeschottet in einem Rahmen ohne Zugriff auf Google Drive.
+const BRUECKE=d=>`<script>{const D=${JSON.stringify(d).replace(/</g,"\\u003c")},w={};
+addEventListener("message",e=>{if(e.source===parent&&w[e.data.k]){w[e.data.k](new Response(JSON.stringify(e.data.inhalt),{status:e.data.code}));delete w[e.data.k]}});
+window.fetch=(u,o)=>u==="fragen"?Promise.resolve(new Response(JSON.stringify(D))):new Promise(r=>{const k=String(Math.random());w[k]=r;parent.postMessage({k,wert:JSON.parse(o.body)},"*")})}<\/script>`;
+async function oeffne(alle,s){
+  const t=alle.filter(f=>f.title.startsWith(`fragen-${lauf}-${s.nr}-`)).sort((a,b)=>nummer(a)-nummer(b));
+  if(t.length<s.teile)return;
+  seiteNr=s.nr;$("voll").hidden=false;$("vh").hidden=false;$("vh").textContent="Rückfragen werden geladen.";
+  try{let x="";for(const f of t)x+=(await hol(f)).text;const j=JSON.parse(x);
+    if(rahmen)rahmen.remove();rahmen=neu("iframe");rahmen.setAttribute("sandbox","allow-scripts");rahmen.title="Rückfragen";
+    rahmen.srcdoc=j.html.replace(/<head>/i,()=>"<head>"+BRUECKE(j.daten));$("voll").append(rahmen);$("vh").hidden=true}
+  catch(e){seiteNr=0;$("voll").hidden=true;throw e}
+}
+addEventListener("message",async e=>{
+  if(!rahmen||e.source!==rahmen.contentWindow||!e.data||!e.data.k||gesendet)return;
+  const k=gesendet=String(e.data.k);$("vh").hidden=false;$("vh").textContent="Antwort geht an den Mac. Bitte kurz warten.";rahmen.inert=true;
+  try{await lege(`antwort-${lauf}-${Date.now()}.json`,{zu:"s"+seiteNr,k,wert:e.data.wert})}
+  catch(f){zurueck({k,code:503,inhalt:{nr:"",text:satz(f)}})}
+});
+function zurueck(a){gesendet=null;rahmen.inert=false;$("vh").hidden=true;rahmen.contentWindow.postMessage(a,"*")}
+$("auf2").onclick=()=>{if(rahmen&&seiteNr)$("voll").hidden=false;else seiteNr=0};
+
+async function runde(){
+  const alle=await liste(),st=alle.filter(f=>f.title.startsWith(`stand-${lauf}-`)).sort((a,b)=>nummer(b)-nummer(a))[0];
+  if(st&&nummer(st)>standNr){const s=await hol(st);standNr=nummer(st);stand=s;neuSeit=Date.now()}
+  const s=stand&&stand.seite;
+  if(s&&stand.zustand!=="fertig"&&s.offen&&s.nr!==seiteNr)await oeffne(alle,s);
+  if(s&&s.antwort&&gesendet===s.antwort.k)zurueck(s.antwort);
+  if(rahmen&&(!s||!s.offen||stand.zustand==="fertig")){rahmen.remove();rahmen=null;gesendet=null;$("voll").hidden=true}
+}
+async function folge(){
+  const t=++takt;let pause=0;
+  while(lauf&&t===takt){
+    if(!document.hidden){
+      try{await runde();if(t!==takt)return;fehler("");pause=0}
+      catch(e){fehler(satz(e));pause=Math.min(60000,Math.max(e&&e.retryAfterMs||0,pause*2||5000))}
+      zeig();if(stand&&stand.zustand==="fertig")return}
+    await schlaf(3000+pause)}
+}
+function beginne(id){lauf=id;stand=null;standNr=seiteNr=neuSeit=0;gesendet=null;start=Date.now();fehler("");zeig()}
+$("los").onclick=async()=>{
+  if(!ordner)return verbinde();
+  $("los").disabled=true;const id=zufall();
+  // Ein unklarer Fehler heißt nicht, dass der Auftrag fehlt: weiter beobachten statt noch einmal senden.
+  const unklar=e=>["server_unavailable","upstream_error"].includes(e&&e.code);
+  try{beginne(id);await lege(`auftrag-${id}.json`,{knopf:"kalender-abgleich",lauf:id,zeit:Date.now()/1000});folge()}
+  catch(e){if(unklar(e))folge();else{lauf=null;zeig()}fehler(satz(e))}
+  $("los").disabled=false};
+$("zu").onclick=()=>{takt++;lauf=null;stand=null;zeig();fehler("")};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)zeig()});
+
+let dash=null,pdfUrl="",geladen=0;
+async function links(alle){
+  const f=alle.find(f=>f.title==="knoepfe-handy.json");
+  const [j,pdf]=await Promise.all([f?hol(f):{knoepfe:[]},suche("title = 'Kalender_2027_DE.pdf' and owner = 'me'",5).catch(()=>[])]);
+  dash=j;pdfUrl=pdf[0]?pdf[0].viewUrl:"";geladen=Date.now();zeichne();
+  $("lh").textContent=f?"":"Die Knöpfe erscheinen, sobald sich der Mac zum ersten Mal gemeldet hat."}
+const HTTPS=/^https:\/\//;
+function zeichne(){
+  if(!dash)return;
+  const gr=new Map(),q=$("q").value.trim().toLowerCase();
+  for(const b of dash.knoepfe)if(!q||(b.label+" "+b.gruppe).toLowerCase().includes(q))(gr.get(b.gruppe)||gr.set(b.gruppe,[]).get(b.gruppe)).push(b);
+  const zeile=b=>{const abgleich=b.label==="Kalender abgleichen",url=b.url||(b.label==="Kalender ansehen"?pdfUrl:"");
+    const e=neu(abgleich||HTTPS.test(url)?"a":"div");e.append(neu("span",b.symbol||"•"),neu("b",b.label));
+    if(abgleich)e.href="#auf";else if(e.tagName==="A"){e.href=url;e.target="_blank";e.rel="noopener"}return e};
+  $("links").replaceChildren(...[...gr.keys()].sort((a,b)=>a.localeCompare(b,"de")).flatMap(n=>[neu("h2",n),...gr.get(n).map(zeile)]));
+  const sb=new Map();for(const e of dash.secondbrain||[])if(HTTPS.test(e.url))(sb.get(e.gruppe)||sb.set(e.gruppe,[]).get(e.gruppe)).push(e);
+  $("sb").replaceChildren(...[...sb].flatMap(([n,l])=>[neu("h2",n),...l.map(b=>{const a=neu("a");a.href=b.url;a.target="_blank";a.rel="noopener";a.append(neu("span",b.symbol||"•"),neu("b",b.label));return a})]));
+  if(!sb.size)$("sb").append(neu("p","Noch keine Einträge vom Mac.","m"));
+  if(!gr.size&&q)$("links").append(neu("p","Kein Knopf passt dazu.","m"));
+  document.querySelectorAll(".board").forEach(a=>{a.hidden=!HTTPS.test(dash.board);if(!a.hidden)a.href=dash.board});
+  $("sc").replaceChildren(...(dash.shortcuts||[]).flatMap(([t,z])=>{const h=neu("th",t);h.colSpan=2;const k=neu("tr");k.append(h);
+    return[k,...z.map(p=>{const r=neu("tr");r.append(...p.map(x=>neu("td",x)));return r})]}));
+  const fehlt=(dash.werkzeuge||[]).filter(w=>!KENNT.includes(w));
+  $("wneu").hidden=!fehlt.length;$("wneu").textContent="Am Mac gibt es Werkzeuge, die hier noch fehlen: "+fehlt.join(", ")+". Bitte Claude, sie nachzuziehen."}
+$("q").oninput=zeichne;
+// Alle 60 Sekunden und beim Zurückkommen auf die Seite wird der Stand des Macs neu geholt.
+async function frisch(){if(!ordner||document.hidden||lauf||Date.now()-geladen<55e3)return;geladen=Date.now();try{await links(await liste())}catch(e){}}
+setInterval(frisch,60e3);document.addEventListener("visibilitychange",frisch);
+
+const merke=(k,w)=>{try{if(w===undefined)return localStorage.getItem("kd-"+k);localStorage.setItem("kd-"+k,w)}catch(e){return null}};
+const TABS=["projekte","zettel","knoepfe","secondbrain","werkzeuge"],WZ=["qr","sc","md"];
+function tab(n){for(const t of TABS){$("t-"+t).hidden=t!==n;$("tab-"+t).setAttribute("aria-selected",t===n)}merke("tab",n)}
+function wz(n){for(const t of WZ){$("wz-"+t).hidden=t!==n;$("w-"+t).setAttribute("aria-pressed",t===n)}merke("wz",n)}
+TABS.forEach(t=>$("tab-"+t).onclick=()=>tab(t));WZ.forEach(t=>$("w-"+t).onclick=()=>wz(t));
+tab(TABS.includes(merke("tab"))?merke("tab"):"knoepfe");wz(WZ.includes(merke("wz"))?merke("wz"):"qr");
+let sichern=null;
+if(window.claude)Promise.resolve(window.claude.use("downloads")).then(d=>{sichern=d;$("msav").hidden=$("mhtm").hidden=!d;qr()}).catch(()=>{});
+const speichere=async(filename,data,hin)=>{try{await sichern.save({filename,data});hin.textContent="Gesichert als "+filename+"."}catch(e){hin.textContent="Nicht gesichert."}};
+
+// QR-Code: entsteht nur auf dem Gerät, nichts davon geht nach Google Drive.
+const wv=i=>$(i).value.trim(),esc=s=>s.replace(/([\\;,:"])/g,"\\$1"),vc=s=>s.replace(/([\\;,])/g,"\\$1").replace(/\n/g,"\\n");
+function qrText(){const a=$("qart").value;
+  if(a==="text")return wv("qtext");
+  if(a==="wlan")return wv("wssid")?"WIFI:T:"+$("wart").value+";S:"+esc($("wssid").value)+";"+($("wart").value==="nopass"?"":"P:"+esc($("wpw").value)+";")+";":"";
+  if(a==="kontakt"){if(!wv("kv")&&!wv("kn"))return"";const z=["BEGIN:VCARD","VERSION:3.0","N:"+vc(wv("kn"))+";"+vc(wv("kv"))+";;;","FN:"+vc((wv("kv")+" "+wv("kn")).trim())];
+    [["TEL:","kt"],["EMAIL:","km"],["ORG:","ko"],["URL:","ku"]].forEach(([p,i])=>{if(wv(i))z.push(p+vc(wv(i)))});z.push("END:VCARD");return z.join("\n")}
+  if(a==="mail")return wv("ma")?"mailto:"+wv("ma")+(wv("mb")?"?subject="+encodeURIComponent(wv("mb")):""):"";
+  return wv("tn")?"tel:"+wv("tn").replace(/[^+0-9]/g,""):""}
+const lib=neu("script");lib.src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js";lib.integrity="sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA";lib.crossOrigin="anonymous";lib.onload=()=>qr();document.head.append(lib);
+let logo=null,qtakt=0;const cv=neu("canvas");
+function qr(){
+  document.querySelectorAll("[data-q]").forEach(d=>d.hidden=d.dataset.q!==$("qart").value);
+  const t=qrText(),h=$("qhin");$("qweg").hidden=!logo;$("qbild").hidden=$("qsave").hidden=true;
+  if(!t){h.textContent="Erst etwas eingeben.";return}
+  if(!window.qrcode){h.textContent="Der QR-Erzeuger ließ sich nicht laden. Bitte die Seite neu öffnen.";return}
+  let c;try{qrcode.stringToBytes=qrcode.stringToBytesFuncs["UTF-8"];c=qrcode(0,logo?"H":$("qecc").value);c.addData(t);c.make()}catch(e){h.textContent="Zu viel Inhalt für einen QR-Code.";return}
+  const n=c.getModuleCount(),g=+$("qgr").value,m=Math.floor(g/(n+8)),o=Math.floor((g-m*n)/2),x=cv.getContext("2d");
+  if(m<1){h.textContent="Zu viel Inhalt für diese Größe.";return}
+  cv.width=cv.height=g;x.fillStyle="#fff";x.fillRect(0,0,g,g);x.fillStyle="#000";
+  for(let r=0;r<n;r++)for(let s=0;s<n;s++)if(c.isDark(r,s))x.fillRect(o+s*m,o+r*m,m,m);
+  if(logo){const w=n*m*$("qlg").value,k=Math.min(w/logo.naturalWidth,w/logo.naturalHeight),b=logo.naturalWidth*k,e=logo.naturalHeight*k,p=m;
+    x.fillStyle="#fff";x.fillRect((g-b)/2-p,(g-e)/2-p,b+2*p,e+2*p);x.drawImage(logo,(g-b)/2,(g-e)/2,b,e)}
+  $("qbild").src=cv.toDataURL("image/png");$("qbild").hidden=false;$("qsave").hidden=!sichern;
+  h.textContent=(logo?"Mit Bild gilt die höchste Fehlerkorrektur. Bitte vor dem Drucken einmal scannen. ":"")+"Zum Kopieren oder Sichern das Bild gedrückt halten."}
+$("wz-qr").addEventListener("input",e=>{if(e.target.id==="qlogo")return;clearTimeout(qtakt);qtakt=setTimeout(qr,200)});
+$("qlogo").onchange=()=>{const f=$("qlogo").files[0];if(!f)return;const l=new FileReader();l.onload=()=>{const b=new Image();b.onload=()=>{logo=b;qr()};b.onerror=()=>$("qhin").textContent="Dieses Bild lässt sich nicht lesen.";b.src=l.result};l.readAsDataURL(f)};
+$("qweg").onclick=()=>{logo=null;$("qlogo").value="";qr()};
+$("qleer").onclick=()=>{$("wz-qr").querySelectorAll("input,textarea").forEach(e=>e.value="");logo=null;qr()};
+$("qsave").onclick=()=>cv.toBlob(b=>speichere("qr-code.png",b,$("qhin")));
+
+// Markdown: Vorschau und Formatleiste wie in oberflaeche.html am Mac. Der Entwurf bleibt in diesem Browser.
+function mdEsc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function mdInline(t){const ab=[],merk=x=>'\u0000'+(ab.push(x)-1)+'\u0000';
+  t=t.replace(/`([^`]+)`/g,(m,c)=>merk('<code>'+mdEsc(c)+'</code>'));
+  t=mdEsc(t);
+  t=t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(m,a)=>merk('<span>[Bild: '+a+']</span>'));
+  t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,(m,a,u)=>/^(https?:|mailto:)/i.test(u)?merk('<a href="'+u+'">'+a+'</a>'):m);
+  t=t.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,(m,v,u)=>v+merk('<a href="'+u+'">'+u+'</a>'));
+  t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/__([^_]+)__/g,'<strong>$1</strong>').replace(/~~([^~]+)~~/g,'<del>$1</del>')
+     .replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/(^|[^\w])_([^_\n]+)_(?!\w)/g,'$1<em>$2</em>');
+  for(let n=0;n<3;n++)t=t.replace(/\u0000(\d+)\u0000/g,(m,i)=>ab[i]);return t}
+function mdHtml(src,tiefe=0){const z=src.replace(/\u0000/g,'').replace(/\r/g,'').split('\n'),o=[];let i=0;
+  const li=/^(\s*)([-*+]|\d+[.)])\s+(.*)$/,zellen=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+  const istTab=k=>k+1<z.length&&z[k].includes('|')&&/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(z[k+1])&&z[k+1].includes('-')&&z[k+1].includes('|');
+  const start=k=>/^\s*(```|#{1,6}\s|>)/.test(z[k])||li.test(z[k])||/^\s*([-*_])(\s*\1){2,}\s*$/.test(z[k])||istTab(k);
+  while(i<z.length){const l=z[i];let m;
+    if(!l.trim()){i++;continue}
+    if(/^\s*```/.test(l)){const c=[];i++;while(i<z.length&&!/^\s*```/.test(z[i]))c.push(z[i++]);i++;o.push('<pre><code>'+mdEsc(c.join('\n'))+'</code></pre>');continue}
+    if(m=l.match(/^\s*(#{1,6})\s+(.*)$/)){o.push('<h'+m[1].length+'>'+mdInline(m[2])+'</h'+m[1].length+'>');i++;continue}
+    if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){o.push('<hr>');i++;continue}
+    if(/^\s*>/.test(l)){const c=[];while(i<z.length&&/^\s*>/.test(z[i]))c.push(z[i++].replace(/^\s*>\s?/,''));o.push('<blockquote>'+(tiefe<6?mdHtml(c.join('\n'),tiefe+1):mdEsc(c.join(' ')))+'</blockquote>');continue}
+    if(li.test(l)){const st=[];while(i<z.length&&(m=z[i].match(li))){const e=m[1].length,art=/\d/.test(m[2])?'ol':'ul';
+        while(st.length&&e<st[st.length-1].e)o.push('</li></'+st.pop().art+'>');
+        if(!st.length||e>st[st.length-1].e){st.push({e,art});o.push('<'+art+'>')}else o.push('</li>');
+        let t=m[3],haken='';const k=t.match(/^\[([ xX])\]\s+(.*)$/);if(k){haken=k[1]===' '?'☐ ':'☑ ';t=k[2]}
+        o.push('<li>'+haken+mdInline(t));i++}
+      while(st.length)o.push('</li></'+st.pop().art+'>');continue}
+    if(istTab(i)){o.push('<table><tr>'+zellen(l).map(c=>'<th>'+mdInline(c)+'</th>').join('')+'</tr>');i+=2;
+      while(i<z.length&&z[i].includes('|')&&z[i].trim())o.push('<tr>'+zellen(z[i++]).map(c=>'<td>'+mdInline(c)+'</td>').join('')+'</tr>');o.push('</table>');continue}
+    const p=[l];i++;while(i<z.length&&z[i].trim()&&!start(i))p.push(z[i++]);
+    o.push('<p>'+p.map(mdInline).join('<br>')+'</p>')}
+  return o.join('\n')}
+
+const mdt=$("mdt"),MD=[["h1","H1","Überschrift 1"],["h2","H2","Überschrift 2"],["h3","H3","Überschrift 3"],["b","F","Fett"],["i","K","Kursiv"],["s","D","Durchgestrichen"],["c","</>","Code"],["cb","{ }","Codeblock"],["ul","• Liste","Aufzählung"],["ol","1. Liste","Nummerierung"],["task","☐","Aufgabe"],["q","❝","Zitat"],["a","Link","Link"],["tab","Tabelle","Tabelle"],["hr","―","Trennlinie"]];
+function mdNeu(){const t=mdt.value,v=$("mdvor");v.innerHTML=mdHtml(t);v.querySelectorAll("a").forEach(a=>{a.target="_blank";a.rel="noopener"});
+  $("mdinfo").textContent=`${(t.match(/\S+/g)||[]).length} Wörter, ${t.length} Zeichen`;merke("md",t)}
+function mdSetzen(text,a,b){mdt.focus();if(!document.execCommand(text?"insertText":"delete",false,text))mdt.setRangeText(text,mdt.selectionStart,mdt.selectionEnd,"end");if(a!==undefined)mdt.setSelectionRange(a,b);mdNeu()}
+function mdUm(v,n,leer){const s=mdt.selectionStart,w=mdt.value.slice(s,mdt.selectionEnd)||leer;mdSetzen(v+w+n,s+v.length,s+v.length+w.length)}
+function mdZeilen(f){const a=mdt.value.lastIndexOf("\n",mdt.selectionStart-1)+1;let e=mdt.value.indexOf("\n",Math.max(mdt.selectionEnd-1,a));if(e<0)e=mdt.value.length;
+  const n=mdt.value.slice(a,e).split("\n").map(f).join("\n");mdt.focus();mdt.setSelectionRange(a,e);mdSetzen(n,a+n.length,a+n.length)}
+function mdWerkzeug(k){const ohne=l=>l.replace(/^\s*(#{1,6}\s+|[-*+]\s+(\[[ x]\]\s+)?|\d+[.)]\s+|>\s?)/,"");
+  if(/^h\d/.test(k))return mdZeilen(l=>"#".repeat(+k[1])+" "+ohne(l));
+  ({b:()=>mdUm("**","**","fett"),i:()=>mdUm("*","*","kursiv"),s:()=>mdUm("~~","~~","Text"),c:()=>mdUm("`","`","code"),cb:()=>mdUm("\n```\n","\n```\n","code"),
+    ul:()=>mdZeilen(l=>"- "+ohne(l)),ol:()=>mdZeilen((l,n)=>n+1+". "+ohne(l)),task:()=>mdZeilen(l=>"- [ ] "+ohne(l)),q:()=>mdZeilen(l=>"> "+l),a:()=>mdUm("[","](https://)","Linktext"),
+    tab:()=>mdUm("\n| Spalte 1 | Spalte 2 |\n| --- | --- |\n| ","  |  |\n","Wert"),hr:()=>mdSetzen("\n\n---\n\n")})[k]()}
+$("mdf").append(...MD.map(([k,t,n])=>{const b=neu("button",t);b.title=n;b.setAttribute("aria-label",n);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>mdWerkzeug(k);return b}));
+mdt.oninput=mdNeu;mdt.value=merke("md")||"";mdNeu();
+const mh=t=>$("mhin").textContent=t,htmlDatei=()=>`<!DOCTYPE html><html lang="de"><meta charset="utf-8"><title>Dokument</title><body>${mdHtml(mdt.value)}</body></html>`;
+$("mkop").onclick=()=>navigator.clipboard.writeText(mdt.value).then(()=>mh("Kopiert."),()=>mh("Kopieren ging nicht. Bitte den Text markieren und von Hand kopieren."));
+$("mfor").onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([mdHtml(mdt.value)],{type:"text/html"}),"text/plain":new Blob([$("mdvor").innerText],{type:"text/plain"})})]);mh("Formatiert kopiert.")}catch(e){mh("Kopieren ging nicht. Bitte die Vorschau markieren und von Hand kopieren.")}};
+$("mauf").onclick=()=>$("mdat").click();
+let vorher=null;const ersetze=(t,m)=>{vorher=mdt.value;mdt.value=t;mdNeu();mh(m);if(vorher){const b=neu("button","Vorigen Text zurückholen");b.onclick=()=>{mdt.value=vorher;mdNeu();mh("")};$("mhin").append(" ",b)}};
+$("mdat").onchange=async()=>{const f=$("mdat").files[0];$("mdat").value="";if(f)ersetze(await f.text(),"Geöffnet: "+f.name+".")};
+$("mneu").onclick=()=>ersetze("","Leeres Blatt.");
+$("msav").onclick=()=>speichere("notiz.md",new Blob([mdt.value],{type:"text/markdown"}),$("mhin"));
+$("mhtm").onclick=()=>speichere("notiz.html",new Blob([htmlDatei()],{type:"text/html"}),$("mhin"));
+// Namen aller Werkzeuge am Mac, für die es hier eine Entsprechung gibt. handy.py meldet die Namen, Neues fällt dadurch auf.
+const KENNT=["QR-Code und Shortcuts","Markdown-Editor","Text oder Link","WLAN","Kontakt","E-Mail","Telefon","WPA/WPA2/WPA3","WEP","ohne","Fehlerkorrektur normal","niedrig","hoch","sehr hoch (Aufdruck)","600 px","1200 px (Druck)","300 px",
+  "Bild wählen …","Bild aus Zwischenablage","Bild klein","Bild mittel","Bild groß","Bild entfernen","Bild kopieren","In Downloads sichern","Leeren","Neu","Öffnen …","Speichern ⌘S","Speichern unter …","Markdown kopieren","Formatiert kopieren","Als HTML exportieren …","Vorschaufenster","Vorschauspalte ein/aus",
+  "Überschrift 1","Überschrift 2","Überschrift 3","Fett ⌘B","Kursiv ⌘I","Durchgestrichen","Code","Codeblock","Aufzählung","Nummerierung","Aufgabe","Zitat","Link ⌘K","Tabelle","Trennlinie"];
+async function verbinde(){
+  const l=$("los");l.disabled=true;l.textContent="Verbinde mit Google Drive";fehler("");
+  try{
+    mcp=mcp||(window.claude&&await window.claude.use("mcp"));
+    if(!mcp)throw{message:"Diese Ansicht kann Google Drive nicht nutzen. Bitte die Seite in der Claude-App oder auf claude.ai öffnen."};
+    const o=await suche("title = 'Knopf-Dashboard-Handy' and mimeType = 'application/vnd.google-apps.folder' and owner = 'me' and parentId = 'root'",5);
+    if(o.length!==1)throw{message:"Der Ordner „Knopf-Dashboard-Handy“ wurde "+(o.length?"mehrfach":"nicht")+" gefunden."};
+    ordner=o[0].id;l.textContent="Abgleich starten";l.disabled=false;
+    const alle=await liste();
+    links(alle).catch(e=>$("lh").textContent="Die Knöpfe ließen sich nicht laden.");
+    // Ein laufender Abgleich wird wieder aufgenommen, etwa nachdem das Handy gesperrt war.
+    const j=alle.filter(f=>/^stand-/.test(f.title)&&Date.now()-Date.parse(f.modifiedTime)<18e5)
+      .sort((a,b)=>Date.parse(b.createdTime)-Date.parse(a.createdTime)||nummer(b)-nummer(a))[0];
+    if(j&&!lauf){const s=await hol(j);if(s.zustand!=="fertig"&&!lauf){beginne(s.lauf);folge()}}
+  }catch(e){fehler(e&&e.code?satz(e):e.message);if(!ordner){l.textContent="Noch einmal versuchen";l.disabled=false}}
+}
+verbinde();
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script></body></html>
