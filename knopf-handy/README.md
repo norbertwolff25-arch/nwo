@@ -8,7 +8,8 @@ Der Mac öffnet keinen Zugang nach außen. `handy.py` liest nur den Drive-Ordner
 
 ## Dateien
 - `seite/index.html`: Handyseite. Braucht als Artifact den Konnektor „Google Drive“ mit `search_files`, `download_file_content`, `create_file`.
-- `handy.py`: Hilfsprogramm, läuft als LaunchAgent.
+- `handy.py`: Hilfsprogramm, läuft als LaunchAgent über die Mini-App.
+- `app/`: Quelle der Mini-App `Knopf-Handy.app`. Sie startet nur `handy.py`, damit die Freigabe für Google Drive allein für sie gilt. Nach einem Neubau muss die Freigabe neu erteilt werden.
 - `lauf.command`: führt den Ablauf im Terminal aus, mit denselben Rechten wie der Knopf am Mac.
 - `osa-handy`: tritt über die Variable `OSA` an die Stelle von `osascript`, damit Fenster ans Handy gehen.
 - `einrichten.command`: einrichten, mit `--entfernen` abschalten.

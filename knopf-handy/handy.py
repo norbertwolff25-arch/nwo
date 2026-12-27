@@ -311,6 +311,12 @@ def haupt():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--freigabe"]:  # nur einmal hinsehen, damit macOS nach der Freigabe fragt
+        try:
+            os.listdir(drive_ordner())
+        except OSError as f:
+            sys.exit(str(f))
+        sys.exit(0)
     try:
         haupt()
     except KeyboardInterrupt:
